@@ -28,7 +28,43 @@
         <p> {{ movie.overview }}</p>
     </div>
 
-    
-    
+    <h2 id="logMovie">Log this movie</h2>
+    <form method="POST"
+        action="{{ url_for('moviePage', movieId=movie.id) }}">
+
+        <div id="rating">
+        <label>Rating:</label>
+        <select name="rating">
+            <option value="">No rating</option>
+            <option value="1">0.5</option>
+            <option value="2">1.0</option>
+            <option value="3">1.5</option>
+            <option value="4">2.0</option>
+            <option value="5">2.5</option>
+            <option value="6">3.0</option>
+            <option value="7">3.5</option>  
+            <option value="8">4.0</option>
+            <option value="9">4.5</option>
+            <option value="10">5.0</option>
+        </select>
+        </div>
+
+        <br><br>
+
+        <div id="dateWatched">
+            <label>Date watched:</label>
+            <input type="date" name="dateWatched" required>
+        </div>
+
+        <br><br>
+
+        <div id="review">
+        <label>Review:</label>
+        <textarea name="review" maxlength="1000" rows="4" cols="40"></textarea>
+
+        <button type="submit">Log Movie</button>
+        </div>
+
+
 </body>
 </html>

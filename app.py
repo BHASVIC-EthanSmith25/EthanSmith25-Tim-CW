@@ -2,6 +2,28 @@ from flask import Flask, render_template, request, redirect
 import requests
 import sqlite3
 
+def createConnection():
+    connection = sqlite3.connect("movies.db") #creates a connection to the database
+    connection.row_factory = sqlite3.Row #sets the row factory to sqlite3.Row to allow for dictionary-like access to rows
+    return connection #returns the connection object
+
+def createTable():
+    connection = createConnection() #creates a connection to the database
+    cursor = connection.cursor() #creates a cursor object
+    cursor.execute(
+        """CREATE TABLE IF NOT EXISTS movies (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tmdb_id INTEGER NOT NULL,
+            title TEXT NOT NULL,
+            rating TEXT NOT NULL,
+            review TEXT,
+            watch_date TEXT NOT NULL
+        )"""
+    ) #creates a table called movies with columns for id, title, year, and rating
+    connection.commit() #commits the changes to the database
+    connection.close() #closes the connection to the database
+
+
 app = Flask(__name__) #creates a new web application
 
 APIKey = "80e56bb69b5b76bdccb8df79f57f71dd"
@@ -41,6 +63,15 @@ def home():
 def moviePage(movieId):
     movie = getDetails(movieId) #calls the getDetails function with the movie ID
     return render_template("movie.html", movie=movie) #renders the details.html template with the movie details
+
+@app.route("/log/<int:movieId>", methods=["POST"]) #defines the route for the log page#
+def logMovie(movieId):
+    rating = request.form["rating"] #gets the rating from the form
+    review = request.form["review"] #gets the review from the form
+    watch_date = request.form["dateWatched"] #gets the watch date from the form
+    return f"rating: {rating}, review: {review}, watch date: {watch_date}" #returns the rating, review, and watch date
+
     
 if __name__ == "__main__": 
+    createTable() #creates the movies table if it doesn't exist
     app.run(debug=True) 
