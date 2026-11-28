@@ -30,5 +30,18 @@
         
     {%endfor%}
 
+    <h2>My Diary</h2>
+    {% for review in reviews %}
+        <hr>
+        <a href = "{{ url_for('editReview', reviewId=review.id) }}">
+            <button>Edit</button>
+        </a>
+        <h3> {{ review.title }}</h3>
+        <p>Rating: {{ review.rating }}</p>
+        <p>Date watched: {{ review.dateWatched }}</p>
+        <p>Review: {{ review.review }}</p>
+        
+    {%endfor%}
+
 </body>
 </html>

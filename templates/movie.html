@@ -30,22 +30,22 @@
 
     <h2 id="logMovie">Log this movie</h2>
     <form method="POST"
-        action="{{ url_for('moviePage', movieId=movie.id) }}">
+        action="{% if editing %}{{ url_for('updateReview', reviewId=review.id) }}{% else %}{{ url_for('logMovie', movieId=movie.id) }}{% endif %}">
 
         <div id="rating">
         <label>Rating:</label>
         <select name="rating">
-            <option value="">No rating</option>
-            <option value="1">0.5</option>
-            <option value="2">1.0</option>
-            <option value="3">1.5</option>
-            <option value="4">2.0</option>
-            <option value="5">2.5</option>
-            <option value="6">3.0</option>
-            <option value="7">3.5</option>  
-            <option value="8">4.0</option>
-            <option value="9">4.5</option>
-            <option value="10">5.0</option>
+            <option value="" {% if editing and review.rating is none %}selected{% endif %}>No rating</option>
+            <option value="1" {% if editing and review.rating == 1 %}selected{% endif %}>1</option>
+            <option value="2" {% if editing and review.rating == 2 %}selected{% endif %}>2</option>
+            <option value="3" {% if editing and review.rating == 3 %}selected{% endif %}>3</option>
+            <option value="4" {% if editing and review.rating == 4 %}selected{% endif %}>4</option>
+            <option value="5" {% if editing and review.rating == 5 %}selected{% endif %}>5</option>
+            <option value="6" {% if editing and review.rating == 6 %}selected{% endif %}>6</option>
+            <option value="7" {% if editing and review.rating == 7 %}selected{% endif %}>7</option>  
+            <option value="8" {% if editing and review.rating == 8 %}selected{% endif %}>8</option>
+            <option value="9" {% if editing and review.rating == 9 %}selected{% endif %}>9</option>
+            <option value="10" {% if editing and review.rating == 10 %}selected{% endif %}>10</option>
         </select>
         </div>
 
@@ -53,16 +53,16 @@
 
         <div id="dateWatched">
             <label>Date watched:</label>
-            <input type="date" name="dateWatched" required>
+            <input type="date" name="dateWatched" value="{% if editing %}{{ review.dateWatched or '' }}{% endif %}" required>
         </div>
 
         <br><br>
 
         <div id="review">
         <label>Review:</label>
-        <textarea name="review" maxlength="1000" rows="4" cols="40"></textarea>
+        <textarea name="review" maxlength="5000" rows="4" cols="40">{% if editing %}{{ review.review or '' }}{% endif %}</textarea>
 
-        <button type="submit">Log Movie</button>
+        <button type="submit">{% if editing %}Update Review{% else %}Log Movie{% endif %}</button>
         </div>
 
 

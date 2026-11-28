@@ -3,7 +3,7 @@ import requests
 import sqlite3
 
 def createConnection():
-    connection = sqlite3.connect("movies.db") #creates a connection to the database
+    connection = sqlite3.connect("reviews.db") #creates a connection to the database
     connection.row_factory = sqlite3.Row #sets the row factory to sqlite3.Row to allow for dictionary-like access to rows
     return connection #returns the connection object
 
@@ -11,15 +11,15 @@ def createTable():
     connection = createConnection() #creates a connection to the database
     cursor = connection.cursor() #creates a cursor object
     cursor.execute(
-        """CREATE TABLE IF NOT EXISTS movies (
+        """CREATE TABLE IF NOT EXISTS reviews (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             tmdb_id INTEGER NOT NULL,
             title TEXT NOT NULL,
             rating TEXT NOT NULL,
             review TEXT,
-            watch_date TEXT NOT NULL
+            dateWatched TEXT NOT NULL
         )"""
-    ) #creates a table called movies with columns for id, title, year, and rating
+    ) #creates a table called reviews with columns for id, title, dateWatched, and rating
     connection.commit() #commits the changes to the database
     connection.close() #closes the connection to the database
 
@@ -55,9 +55,45 @@ def getDetails(movieId):
 def home():
     movieList = [] #creates an empty list to store the search results
     if request.method == "POST": 
-        searchInput = request.form["movie"]
+        searchInput = request.form["movie"].strip()
         movieList = searchMovies(searchInput) #calls the searchMovies function with the search input
-    return render_template("index.html" , movies=movieList) #renders the index.html template with the search 
+        if searchInput:
+            movieList = searchMovies(searchInput) #calls the searchMovies function with the search input
+    connection = createConnection() #creates a connection to the database
+
+    reviews = connection.execute(""" SELECT * FROM reviews ORDER BY dateWatched DESC """).fetchall() #fetches all the reviews from the database
+    connection.close() #closes the connection to the database
+
+    return render_template("index.html", movies=movieList, reviews=reviews) #renders the index.html template with the search results and logged movies
+
+@app.route("/edit/<int:reviewId>")
+def editReview(reviewId):
+    connection = createConnection() #creates a connection to the database
+    review = connection.execute("SELECT * FROM reviews WHERE id = ?", (reviewId,)).fetchone() #fetches the review with the given ID from the database
+    connection.close() #closes the connection to the database
+    movie = getDetails(review["tmdb_id"]) #calls the getDetails function with the movie ID
+    return render_template("movie.html", review=review, movie=movie, editing=True) #renders the edit.html template with the review details
+
+@app.route("/update/<int:reviewId>", methods=["POST"]) #defines the route for the update page
+def updateReview(reviewId):
+    rating = request.form["rating"] #gets the rating from the form
+    if rating == "": #if the rating is empty
+        rating = "N/A" #set the rating to N/A
+    else: 
+        rating = f"{rating}/10" #otherwise, set the rating to the value entered by the user
+
+    review = request.form["review"]
+    dateWatched = request.form["dateWatched"]
+
+    connection = createConnection() #creates a connection to the database
+    connection.execute(
+        "UPDATE reviews SET rating = ?, review = ?, dateWatched = ? WHERE id = ?",
+        (rating, review, dateWatched, reviewId)
+    ) #updates the review with the given ID in the database
+    connection.commit() 
+    connection.close()
+
+    return redirect("/") #redirects the user to the home page
 
 @app.route("/details/<int:movieId>") #defines the route for the details page
 def moviePage(movieId):
@@ -67,9 +103,28 @@ def moviePage(movieId):
 @app.route("/log/<int:movieId>", methods=["POST"]) #defines the route for the log page#
 def logMovie(movieId):
     rating = request.form["rating"] #gets the rating from the form
-    review = request.form["review"] #gets the review from the form
-    watch_date = request.form["dateWatched"] #gets the watch date from the form
-    return f"rating: {rating}, review: {review}, watch date: {watch_date}" #returns the rating, review, and watch date
+    if rating == "": #if the rating is empty
+        rating = "N/A" #set the rating to N/A
+    else: 
+        rating = f"{rating}/10" #otherwise, set the rating to the value entered by the user
+
+    review = request.form["review"]
+    dateWatched = request.form["dateWatched"]
+
+    movie = getDetails(movieId) #calls the getDetails function with the movie ID
+    title = movie["title"] #gets the title of the movie
+    connection = createConnection() #creates a connection to the database
+
+    connection.execute(
+        "INSERT INTO reviews (tmdb_id, title, rating, review, dateWatched) VALUES (?, ?, ?, ?, ?)",
+        (movieId, title, rating, review, dateWatched)
+    )
+    connection.commit() 
+    connection.close()
+
+    return redirect("/") #redirects the user to the home page
+
+
 
     
 if __name__ == "__main__": 
